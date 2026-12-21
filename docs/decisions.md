@@ -436,3 +436,37 @@ repeating task that rolls to its next date is not a finish. The unlinked case (d
 
 **Not done.** Edits to a shared task are not synced (only done and reopened), and there are no tombstones for
 deletes. Only two people per pairing.
+
+## D31. Shared lists: the first long-lived server state, per couple, merged by newest edit (v0.15)
+
+Until now the server held nothing for long: a reminder is deleted once sent, an inbox entry once taken. Shared lists
+cannot work that way, because two phones edit the same items over weeks, often while one is offline, and each must
+be able to catch up on what the other did. So the couple's lists live on the server until they unpair.
+
+**Storage.** One Redis hash per couple, key `lists:` + SHA-256 of the two session ids sorted and joined. Each list
+(`l:<id>`) and item (`i:<id>`) is its own field, AES-256-GCM encrypted like everything else, so two phones editing
+different items never overwrite each other. An item records `side` (0 or 1, which session id sorts first), returned
+as `by: "me" | "partner"`; names never reach the server. `pairing.leave` deletes the hash; each phone keeps its copy
+as local lists. A sync writes all its fields in one `putFields` (one HSET and one EXPIRE), not one call per field.
+
+**Merge.** Newest `updatedAt` wins per list or item (`mergeLists`, shared by the server and the phone and the main
+test target); a tie keeps the stored value. A deletion is a tombstone (`deleted: true`) so it can win too, and is
+dropped after 30 days: a phone offline for longer can bring a deleted item back, accepted. Deleting a list
+tombstones its items on the server as well, and a new item for a deleted list is refused. Ids start with the
+base-36 creation time and a counter, so sorting by id is creation order on either phone (it also decides which
+list wins when a spoken name matches two).
+
+**Sync.** `POST /api/lists/sync` takes only what changed (at most 200 records) and returns the whole state. The phone
+keeps lists, items and a queue of unsent ids in one IndexedDB `meta` record (`sharedLists`; no new store and no
+version bump, since `public/sw.js` opens the database by hand), and every change goes through one serialized
+read-change-save, so a sync landing while the person ticks cannot undo the tick. An id leaves the queue only if it
+was not edited again during the request. The phone syncs on open, focus, `online`, after each change, and every
+20 s while a list is on screen; there is no background sync (iOS has none), the push only notifies.
+
+**Caps.** 20 lists and 500 live items per couple, checked on the merged result before anything is written. Only a
+change that raises a count can fail, so a couple at the limit can still tick and delete.
+
+**Voice.** The parse request carries `listNames` only while paired, and rule 18 asks for `listItems` only then.
+Matching a spoken name to a list is done in code (`matchList`: case, accents, harakat, articles, plurals and a
+small alias table), not by the model. If the model returns list items while unpaired, the sentence becomes a task
+anyway, so the words are never lost.
