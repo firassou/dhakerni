@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Format: Keep a Changelo
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-21
+
+### Security
+
+- Next.js 16.4.0 -> 16.4.6. It fixes two critical flaws that let anyone run code on the server (one through image
+  optimization with SVG files, one through `use cache` functions) and a denial of service through Server Actions.
+- zod 4.6.7 (memory exhaustion on oversized input), undici (two denial-of-service flaws and a Subresource Integrity
+  bypass), and cross-spawn, vite, minimatch, semver and typescript-eslint, which are used only for linting and tests.
+  `npm audit` now reports no vulnerabilities.
+
 ### Changed
 
 - Reminders sent by the GitHub workflow no longer stop after 60 days without a commit. GitHub switches
