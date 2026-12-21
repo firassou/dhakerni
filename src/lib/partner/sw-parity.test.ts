@@ -53,3 +53,28 @@ describe("service worker task builder", () => {
     });
   }
 });
+
+describe("service worker strings", () => {
+  // The TEXT table, evaluated as the service worker sees it.
+  const src = readFileSync("public/sw.js", "utf8");
+  const start = src.indexOf("const TEXT = {");
+  const end = src.indexOf("\n};\n", start) + 3;
+  const TEXT = new Function(`${src.slice(start, end)}; return TEXT;`)() as Record<
+    string,
+    Record<string, string>
+  >;
+
+  it("every language in the service worker has the list notification strings", () => {
+    expect(Object.keys(TEXT).sort()).toEqual(["ar", "en", "fr"]);
+    for (const [lang, table] of Object.entries(TEXT)) {
+      for (const key of ["listAdded", "listItem", "listItems"]) {
+        expect(table[key], `${lang}.${key}`).toBeTruthy();
+      }
+    }
+  });
+
+  it("every language has the same keys", () => {
+    const keys = Object.keys(TEXT.en).sort();
+    for (const table of Object.values(TEXT)) expect(Object.keys(table).sort()).toEqual(keys);
+  });
+});
