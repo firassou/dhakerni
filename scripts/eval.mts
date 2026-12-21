@@ -20,7 +20,11 @@ interface Case {
   text: string;
   followUp?: { taskTitle: string; question: string };
   hints?: string[];
+  /** The shared lists sent with the request (the person is paired). */
+  listNames?: string[];
   expect: {
+    /** What goes on shared lists: name alternatives, then per item its alternatives. Absent: none. */
+    lists?: { list: string[]; items: string[][] }[];
     titles: string[][];
     reminders: ExpectedReminder[];
     shared?: boolean;
@@ -91,6 +95,7 @@ type Checks = {
   shared: boolean;
   extras: boolean;
   smart: boolean;
+  lists: boolean;
 };
 
 const words = (x: string) => x.trim().split(/\s+/).filter(Boolean).length;
@@ -182,8 +187,21 @@ function score(c: Case, out: ParseResult) {
     (e.priority === undefined || out.tasks[0]?.priority === e.priority) &&
     (e.recurrence === undefined || out.tasks[0]?.recurrence?.freq === e.recurrence) &&
     (e.assign === undefined || e.assign.every((a, i) => (out.tasks[i]?.assignTo ?? null) === a));
-  const smart = scoreSmart(e.smart, out);
-  const checks: Checks = { count, titles, time, shared, extras, smart };
+  // A case that expects no task (everything went on a list) has no task for the smart checks to look at.
+  const smart = e.titles.length === 0 ? out.tasks.length === 0 : scoreSmart(e.smart, out);
+  const gotLists = out.listItems ?? [];
+  const wantLists = e.lists ?? [];
+  const lists =
+    gotLists.length === wantLists.length &&
+    wantLists.every((w, i) => {
+      const g = gotLists[i];
+      return (
+        w.list.some((a) => norm(g.list).includes(norm(a))) &&
+        g.items.length === w.items.length &&
+        w.items.every((alts, j) => alts.some((a) => norm(g.items[j]).includes(norm(a))))
+      );
+    });
+  const checks: Checks = { count, titles, time, shared, extras, smart, lists };
   return { checks, pass: Object.values(checks).every(Boolean), resolutions };
 }
 
@@ -200,6 +218,7 @@ async function worker() {
           timeZone: spec.timeZone,
           followUp: c.followUp,
           hints: c.hints,
+          ...(c.listNames ? { listNames: c.listNames } : {}),
         }),
       );
       const s = score(c, out);
@@ -249,7 +268,7 @@ for (const cat of [...new Set(rs.map((r) => r.category))]) {
   );
 }
 console.log("\n=== By check (cases where that field was right) ===");
-for (const k of ["count", "titles", "time", "shared", "extras", "smart"] as const) {
+for (const k of ["count", "titles", "time", "shared", "extras", "smart", "lists"] as const) {
   const g = rs.filter((r) => r.checks);
   console.log(`${k.padEnd(8)} ${pct(g.filter((r) => r.checks![k]).length, g.length)}`);
 }

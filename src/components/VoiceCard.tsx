@@ -6,7 +6,7 @@ import { spring } from "@/lib/motion";
 import type { CaptureOutcome } from "@/lib/ai/useCapture";
 import { formatDue } from "@/lib/time/format";
 import { HeardLine } from "./HeardLine";
-import { CheckIcon, CloseIcon } from "./Icon";
+import { CheckIcon, CloseIcon, ListIcon } from "./Icon";
 
 interface Props {
   /** The sentence as heard (with the person's learned fixes applied). */
@@ -30,7 +30,9 @@ export function VoiceCard({ heard, outcome, now, onCorrect, onUndo, onClose, onH
   const { t, locale } = useI18n();
   const made = outcome?.created ?? [];
   const changed = outcome?.changed ?? [];
-  const empty = outcome !== null && made.length === 0 && changed.length === 0;
+  const listed = outcome?.lists ?? [];
+  const empty =
+    outcome !== null && made.length === 0 && changed.length === 0 && listed.length === 0;
 
   return (
     <motion.section
@@ -108,6 +110,23 @@ export function VoiceCard({ heard, outcome, now, onCorrect, onUndo, onClose, onH
                       <span>{t("voice.items", { count: task.items.length })}</span>
                     )}
                   </span>
+                </span>
+              </motion.div>
+            ))}
+            {listed.map((l, i) => (
+              <motion.div
+                key={`list-${l.list}`}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ ...spring.soft, delay: (made.length + changed.length + i) * 0.06 }}
+                className="bg-surface-2 rounded-field flex items-center gap-3 px-3 py-2.5"
+                data-testid="voice-list-add"
+              >
+                <span className="bg-brand text-brand-glyph grid size-7 shrink-0 place-items-center rounded-full">
+                  <ListIcon className="size-4" />
+                </span>
+                <span className="min-w-0 flex-1 truncate font-medium" data-bidi>
+                  {t("lists.addedVia", { count: l.count, list: l.list })}
                 </span>
               </motion.div>
             ))}

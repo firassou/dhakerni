@@ -178,12 +178,28 @@ export const ParsedEdit = z.object({
 });
 export type ParsedEdit = z.infer<typeof ParsedEdit>;
 
+/** Things the person put on one of the couple's shared lists ("add milk to groceries"). */
+export const ParsedListAdd = z.object({
+  list: z.string().min(1).max(40).describe("The list's name as the person said it."),
+  items: z
+    .array(z.string().min(1).max(120))
+    .min(1)
+    .max(30)
+    .describe("One clean item per thing, in the person's own words and script."),
+});
+export type ParsedListAdd = z.infer<typeof ParsedListAdd>;
+
 export const ParseResult = z.object({
   tasks: z.array(ParsedTask),
   reminders: z.array(z.object({ id: z.string(), when: When })),
   edits: z
     .array(ParsedEdit)
     .describe("Changes to open tasks listed in the request. Empty when none were listed."),
+  listItems: z
+    .array(ParsedListAdd)
+    .describe(
+      "Empty unless the sentence puts things on a named shared list and the request lists the shared lists.",
+    ),
 });
 export type ParseResult = z.infer<typeof ParseResult>;
 /** The part that becomes new tasks. */
@@ -213,6 +229,11 @@ export const ParseRequest = z.object({
     )
     .max(5)
     .optional(),
+  /**
+   * The names of the couple's shared lists, sent only while the person is paired: lets "add milk to
+   * groceries" go onto a list instead of becoming a task.
+   */
+  listNames: z.array(z.string().max(40)).max(20).optional(),
   /** When the text answers a clarifying question about an existing task. */
   followUp: z.object({ taskTitle: z.string().max(300), question: z.string().max(300) }).optional(),
 });

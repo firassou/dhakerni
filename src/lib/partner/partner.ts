@@ -63,6 +63,10 @@ async function call<T>(path: string, init: RequestInit = {}, token?: string): Pr
   return (await res.json()) as T;
 }
 
+/** For the shared lists (src/lib/lists/sync.ts): same headers, and a 401 forgets the pairing here too. */
+export const listsCall = <T>(path: string, body: unknown, token: string) =>
+  call<T>(path, { method: "POST", body: JSON.stringify(body) }, token);
+
 const authed = async () => {
   const p = await getPairing();
   if (!p) throw new PartnerError("not_paired");

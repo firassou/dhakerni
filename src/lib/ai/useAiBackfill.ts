@@ -8,6 +8,7 @@ import { useOnline } from "@/lib/net/useOnline";
 import type { Task } from "@/lib/schemas";
 import { ApiError } from "./client";
 import { understand } from "./understand";
+import { applyListAdds } from "../lists/voice";
 
 const RETRY_MS = 60_000; // after "too many requests"
 
@@ -72,13 +73,23 @@ export function useAiBackfill({
           continue;
         }
         try {
-          const { fresh, changed, before } = await understand(mine.title, {
+          const { fresh, changed, before, listAdds } = await understand(mine.title, {
             // Without itself: it must not match its own words as "a task this sentence is about".
             tasks: getTasks().filter((x) => x.id !== id),
             locale,
             hints: hintsFor(mine.title),
             options: getResolveOptions(),
           });
+          // Typed offline, but meant for a shared list: it goes there instead of staying a task.
+          const listed = listAdds.length ? await applyListAdds(listAdds) : null;
+          if (listed?.summary.length && !fresh.length && !changed.length) {
+            remove(id);
+            undoToast(t("capture.backfilled", { title: mine.title }), () => {
+              void listed.undo();
+              insert([settled]);
+            });
+            continue;
+          }
           if (!fresh.length && !changed.length) {
             upsert(settled);
             continue;

@@ -219,6 +219,7 @@ test("finished tasks leave by themselves after a day", async ({ page }) => {
 
 test("reset everything asks first, then leaves the device empty", async ({ page }) => {
   await addTask(page, "to be wiped");
+  await expect(page.getByText("to be wiped")).toBeVisible(); // saved before leaving the page
   await page.goto("/settings");
   await page.getByRole("button", { name: "Reset everything" }).click();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();

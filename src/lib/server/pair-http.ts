@@ -36,6 +36,8 @@ const STATUS: Record<string, number> = {
   own_code: 400,
   not_paired: 401,
   inbox_full: 429,
+  lists_full: 409,
+  items_full: 409,
 };
 export const failure = (error: string) =>
   Response.json({ error }, { status: STATUS[error] ?? 400 });

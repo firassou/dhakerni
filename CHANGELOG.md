@@ -4,6 +4,34 @@ All notable changes to this project are documented here. Format: Keep a Changelo
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-21
+
+### Added
+
+- **Shared lists.** Lists you and your partner both add to and tick off: groceries, the pharmacy, anything. Open
+  them from the list button at the top of the home screen. Each list shows how many things are left; inside, type
+  an item (or several, separated by commas), or tap the mic to say it. Ticked items fold away under "Ticked", with
+  "Clear ticked" to remove them; deleting an item, a list or the ticked ones can be undone.
+- Both phones stay in step: a change shows up on the other phone when the app is opened, brought back to the
+  front or gets its connection back, and every 20 seconds while a list is open. Changes made offline are kept and
+  sent when the connection returns; when both of you changed the same item, the later change wins.
+- When your partner adds things, you get one notification ("Sami added 3 items"), even with the app closed.
+  Ticking, editing and deleting are quiet. What they added carries a "From Sami" tag the first time you see it.
+- **Say it to add it.** "Add milk and eggs to groceries", "ajoute du lait aux courses" or "زيد الحليب للكورسة"
+  puts the things on that list instead of making a task, with Undo. The list is found whatever the wording (case,
+  accents, "the", plural, and a few Derja/French/English names for the same list); a list that does not exist yet
+  is made. This only happens while you are paired; otherwise the sentence is a task as before. A sentence typed
+  offline goes on the list when the connection returns.
+
+### Changed
+
+- Privacy: shared lists stay on the server, encrypted, until you unpair (Settings -> Partner says so). Each list
+  and item is stored separately, under a key made from both of your anonymous IDs; the server knows which of you
+  added an item, never your names. Unpairing deletes them from the server, and each phone keeps its own copy as
+  ordinary lists.
+- Up to 20 lists and 500 items; past that, the screen says what to delete.
+- The large "Dhakerni" title on the home screen no longer breaks onto two lines on narrow phones.
+
 ## [0.14.1] - 2026-12-21
 
 ### Security

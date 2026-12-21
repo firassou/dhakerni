@@ -48,7 +48,9 @@ export async function parse(input: ParseInput): Promise<ParseResult> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  return (await res.json()) as ParseResult;
+  const out = (await res.json()) as ParseResult;
+  // An answer from before shared lists (or a test double) has no listItems.
+  return { ...out, listItems: out.listItems ?? [] };
 }
 
 /** A bill photo, PDF or pasted text in; a draft to check out. The file is sent once and never kept. */

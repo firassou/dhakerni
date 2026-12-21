@@ -15,6 +15,7 @@ import {
   verify,
 } from "./pairing";
 import { SharedTask } from "../partner/shared";
+import { coupleKey, syncLists } from "./lists";
 
 beforeAll(() => {
   process.env.REMINDER_ENCRYPTION_KEY = Buffer.alloc(32, 9).toString("base64");
@@ -111,6 +112,21 @@ describe("pairing", () => {
     expect(await verify(api, B, tokenB)).toBeNull();
     expect(await inbox(api, B)).toEqual([]);
     expect(await createInvite(api, A)).toHaveProperty("code");
+  });
+
+  it("leaving deletes the couple's shared lists", async () => {
+    const { api, hashes } = await paired();
+    const stamp = now.toISOString();
+    await syncLists(
+      api,
+      A,
+      B,
+      { lists: [{ id: "l1", name: "G", updatedAt: stamp, deleted: false }], items: [] },
+      now,
+    );
+    expect(hashes.get(coupleKey(A, B))?.size).toBe(1);
+    await leave(api, B, A);
+    expect(hashes.has(coupleKey(A, B))).toBe(false);
   });
 });
 

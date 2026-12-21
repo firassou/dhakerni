@@ -812,7 +812,16 @@
         "smart": {
           "items": [
             {
-              "name": ["tofe7", "tof7", "pomme", "apple", "تفاح", "tufe7", "tuf7", "tfe7"],
+              "name": [
+                "tofe7",
+                "tof7",
+                "pomme",
+                "apple",
+                "تفاح",
+                "tufe7",
+                "tuf7",
+                "tfe7"
+              ],
               "qty": 3
             },
             {
@@ -1172,6 +1181,107 @@
         "titles": [["plumber"]],
         "reminders": [],
         "assign": [null],
+        "smart": {
+          "timeAny": true
+        }
+      }
+    },
+    {
+      "id": "li01",
+      "category": "lists",
+      "text": "ajoute du lait et des oeufs aux courses",
+      "listNames": ["Courses", "Pharmacie"],
+      "expect": {
+        "titles": [],
+        "reminders": [],
+        "lists": [
+          {
+            "list": ["course"],
+            "items": [["lait"], ["oeuf", "œuf"]]
+          }
+        ],
+        "smart": {
+          "timeAny": true
+        }
+      }
+    },
+    {
+      "id": "li02",
+      "category": "lists",
+      "text": "زيد الحليب و البيض للكورسة",
+      "listNames": ["الكورسة"],
+      "expect": {
+        "titles": [],
+        "reminders": [],
+        "lists": [
+          {
+            "list": ["كورس"],
+            "items": [["حليب"], ["بيض"]]
+          }
+        ],
+        "smart": {
+          "timeAny": true
+        }
+      }
+    },
+    {
+      "id": "li03",
+      "category": "lists",
+      "text": "add milk to groceries",
+      "listNames": ["Groceries"],
+      "expect": {
+        "titles": [],
+        "reminders": [],
+        "lists": [
+          {
+            "list": ["grocer"],
+            "items": [["milk"]]
+          }
+        ],
+        "smart": {
+          "timeAny": true
+        }
+      }
+    },
+    {
+      "id": "li04",
+      "category": "lists",
+      "text": "add paint to the hardware list",
+      "listNames": ["Groceries"],
+      "expect": {
+        "titles": [],
+        "reminders": [],
+        "lists": [
+          {
+            "list": ["hardware"],
+            "items": [["paint"]]
+          }
+        ],
+        "smart": {
+          "timeAny": true
+        }
+      }
+    },
+    {
+      "id": "li05",
+      "category": "lists",
+      "text": "call the dentist tomorrow at 10",
+      "listNames": ["Groceries"],
+      "expect": {
+        "titles": [["dentist"]],
+        "reminders": [],
+        "smart": {
+          "timeAny": true
+        }
+      }
+    },
+    {
+      "id": "li06",
+      "category": "lists",
+      "text": "add milk to groceries",
+      "expect": {
+        "titles": [["milk"]],
+        "reminders": [],
         "smart": {
           "timeAny": true
         }

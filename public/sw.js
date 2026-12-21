@@ -3,8 +3,8 @@
  * It talks to the same IndexedDB as the app (tasks, profile, meta) so "Done" and "Snooze" work even when
  * the app is closed. Keep the store names in step with src/lib/db/index.ts.
  */
-const CACHE = "dhakerni-shell-v6";
-const SHELL = ["/", "/settings", "/memory", "/bills", "/manifest.webmanifest"];
+const CACHE = "dhakerni-shell-v7";
+const SHELL = ["/", "/settings", "/memory", "/bills", "/lists", "/manifest.webmanifest"];
 const DB_NAME = "dhakerni";
 const DEFAULT_SNOOZE_MIN = 10;
 const VIBRATE = [400, 200, 400, 200, 800]; // long enough to feel in a pocket
@@ -22,6 +22,9 @@ const TEXT = {
     sent: "sent you",
     sentMany: "tasks from",
     finished: "finished",
+    listAdded: "added",
+    listItem: "item",
+    listItems: "items",
     dir: "ltr",
     lang: "en",
   },
@@ -34,6 +37,9 @@ const TEXT = {
     sent: "vous a envoyé",
     sentMany: "tâches de",
     finished: "a terminé",
+    listAdded: "a ajouté",
+    listItem: "article",
+    listItems: "articles",
     dir: "ltr",
     lang: "fr",
   },
@@ -46,6 +52,9 @@ const TEXT = {
     sent: "بعثلك",
     sentMany: "مهمات من",
     finished: "كمّل",
+    listAdded: "زاد",
+    listItem: "حاجة",
+    listItems: "حاجات",
     dir: "rtl",
     lang: "ar-TN",
   },
@@ -272,6 +281,34 @@ async function showPartnerTasks(db, fresh, fallbackTitle) {
   });
 }
 
+/*
+ * The partner added items to a shared list. The push carries only the count and the list name; the lists
+ * themselves are synced by the app when it opens (the service worker writes nothing for them).
+ */
+async function showPartnerList(db, data) {
+  const L = await textFor();
+  const name = (db && (await getMeta(db, "partnerName"))) || L.partner;
+  const count = Math.max(1, Number(data.count) || 1);
+  return self.registration.showNotification(
+    `${name} ${L.listAdded} ${count} ${count === 1 ? L.listItem : L.listItems}`,
+    {
+      body: data.list || "",
+      tag: "partner-list", // several in a row replace each other
+      renotify: true,
+      data: { url: "/lists" },
+      lang: L.lang,
+      dir: L.dir,
+      icon: "/icons/icon-192.png",
+    },
+  );
+}
+
+async function tellListsChanged() {
+  for (const c of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) {
+    c.postMessage({ type: "lists-changed" });
+  }
+}
+
 /* ---------- Push ---------- */
 
 async function show(title, taskId, minutes) {
@@ -313,6 +350,16 @@ self.addEventListener("push", (event) => {
         data = event.data.json();
       } catch {
         /* a push with no usable payload still has to show something */
+      }
+      if (data.kind === "list") {
+        let db = null;
+        try {
+          db = await openDb();
+        } catch {
+          /* the notification still says what happened */
+        }
+        await tellListsChanged().catch(() => {});
+        return showPartnerList(db, data);
       }
       if (data.kind === "assigned" || data.kind === "finished") {
         // Not a reminder: the partner sent a task, or finished one. Take it now, so the list is right before
@@ -553,7 +600,7 @@ self.addEventListener("pushsubscriptionchange", (event) => {
 });
 
 self.addEventListener("notificationclick", (event) => {
-  const { taskId } = event.notification.data || {};
+  const { taskId, url: target } = event.notification.data || {};
   event.notification.close();
   event.waitUntil(
     (async () => {
@@ -565,10 +612,18 @@ self.addEventListener("notificationclick", (event) => {
         await snooze(taskId).catch(() => {});
         return tellClients();
       }
-      // Open (or a plain click, which is all Firefox on desktop offers): show the app on that task.
-      const url = taskId ? `/?task=${encodeURIComponent(taskId)}` : "/";
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       const existing = windows[0];
+      if (target) {
+        // A shared list notification: open the lists screen.
+        if (existing) {
+          await existing.navigate(target).catch(() => {});
+          return existing.focus();
+        }
+        return self.clients.openWindow(target);
+      }
+      // Open (or a plain click, which is all Firefox on desktop offers): show the app on that task.
+      const url = taskId ? `/?task=${encodeURIComponent(taskId)}` : "/";
       if (existing) {
         existing.postMessage({ type: "focus-task", taskId });
         return existing.focus();

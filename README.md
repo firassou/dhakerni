@@ -3,10 +3,10 @@
 Voice-first todo and reminder app for Tunisian Arabic (Derja), French and English. You speak or type;
 it turns what you said into tasks and reminders.
 
-Status: **v0.14.0**: voice and typed capture that understands the idea (clean titles, descriptions, quantities,
+Status: **v0.15.0**: voice and typed capture that understands the idea (clean titles, descriptions, quantities,
 checklists, steps, decision help), clarifying questions, reminders with Web Push (also ahead of the time), tasks
 that repeat, changes to existing tasks by voice, a visible learned profile, backup, prayer-time words and
-Ramadan, sharing from other apps, an evening summary, bills read from photos or messages, sending tasks to a partner, accessibility checks. See [CHANGELOG](CHANGELOG.md).
+Ramadan, sharing from other apps, an evening summary, bills read from photos or messages, sending tasks to a partner, shared lists with your partner, accessibility checks. See [CHANGELOG](CHANGELOG.md).
 
 ## Setup
 
@@ -98,4 +98,7 @@ corrections work is in [docs/decisions.md](docs/decisions.md) (D9).
   you send waits in an AES-256-GCM encrypted inbox until your partner's device takes it, then it is deleted (or
   after 14 days). The name you give your partner never leaves your device, except as a hint to the AI so "tell
   Sami to ..." is understood. Unpairing deletes the link and both inboxes.
+- Shared lists (v0.15): the couple's lists stay on the server, AES-256-GCM encrypted (each list and item
+  separately, under a key derived from both anonymous IDs), until you unpair. The server knows which of the two
+  added an item, never their names. Unpairing deletes them from the server; each phone keeps its own copy.
 - Export and import work on a JSON file you control. The file leaves out the anonymous ID and push subscription.
