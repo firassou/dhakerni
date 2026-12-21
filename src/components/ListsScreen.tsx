@@ -475,7 +475,7 @@ function ListView({ list, lists }: { list: SharedList; lists: Lists }) {
             >
               <span
                 aria-hidden
-                className={`inline-block transition-transform ${showTicked ? "rotate-90" : "rtl:rotate-180"}`}
+                className={`inline-block transition-transform ${showTicked ? "rotate-90" : ""}`}
               >
                 ›
               </span>
@@ -514,6 +514,9 @@ function ItemRow({
   onDelete: () => void;
 }) {
   const { t } = useI18n();
+  // The tick shows at once; the saved state catches up a moment later (a new updatedAt ends the override).
+  const [pressed, setPressed] = useState<{ at: string; done: boolean } | null>(null);
+  const done = pressed && pressed.at === item.updatedAt ? pressed.done : item.done;
   return (
     <motion.li
       layout
@@ -523,27 +526,30 @@ function ItemRow({
       transition={spring.soft}
       className="border-ink/5 group flex items-center border-b last:border-b-0"
     >
-      <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 ps-4">
+      <label className="relative flex min-w-0 flex-1 cursor-pointer items-center gap-3 py-3 ps-4">
         <input
           type="checkbox"
-          checked={item.done}
-          onChange={onToggle}
+          checked={done}
+          onChange={() => {
+            setPressed({ at: item.updatedAt, done: !done });
+            onToggle();
+          }}
           aria-label={item.title}
-          className="peer sr-only"
+          className="peer absolute inset-0 z-10 size-full cursor-pointer appearance-none opacity-0"
         />
         <span
           aria-hidden
           className={`peer-focus-visible:ring-brand grid size-6 shrink-0 place-items-center rounded-full border-2 transition-all duration-[var(--t-base)] ease-[var(--ease-spring)] peer-focus-visible:ring-2 ${
-            item.done
+            done
               ? "border-brand bg-brand text-brand-glyph scale-110"
               : "border-ink-2/50 group-hover:border-brand"
           }`}
         >
-          <CheckIcon className={`check size-4 ${item.done ? "check-on" : ""}`} />
+          <CheckIcon className={`check size-4 ${done ? "check-on" : ""}`} />
         </span>
         <span
           data-bidi
-          className={`min-w-0 flex-1 truncate transition-colors ${item.done ? "text-ink-2 line-through" : ""}`}
+          className={`min-w-0 flex-1 truncate transition-colors ${done ? "text-ink-2 line-through" : ""}`}
         >
           {item.title}
         </span>
