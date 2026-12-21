@@ -57,8 +57,14 @@ export const SyncBody = z
   });
 export type SyncBody = z.infer<typeof SyncBody>;
 
-/** A new id: base-36 creation time (fixed width, so ids sort by time) and a random tail. */
+let seq = 0;
+
+/**
+ * A new id: base-36 creation time (fixed width, so ids sort by time), a counter so ids made in the same
+ * millisecond keep their order ("milk, eggs, bread" said at once), and a random tail.
+ */
 export function newListId(now: Date = new Date()): string {
   const time = now.getTime().toString(36).padStart(9, "0");
-  return `${time}-${crypto.randomUUID().slice(0, 8)}`;
+  seq = (seq + 1) % 1_679_616; // 36^4
+  return `${time}-${seq.toString(36).padStart(4, "0")}-${crypto.randomUUID().slice(0, 6)}`;
 }
