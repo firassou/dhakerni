@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { syncNow } from "../lists/sync";
 import { drainInbox, getPairing, type Received } from "./partner";
 
 const POLL_MS = 60_000;
@@ -21,6 +22,7 @@ export function usePartnerLink(onReceived: (received: Received, name: string) =>
     const p = await getPairing().catch(() => null);
     setPartner(p ? { name: p.name } : null);
     if (!p) return;
+    void syncNow().catch(() => {}); // the shared lists, on the same occasions as the inbox
     try {
       const received = await drainInbox();
       if (received.fresh.length || received.updated.length) handler.current(received, p.name);

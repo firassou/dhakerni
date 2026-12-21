@@ -51,7 +51,8 @@
     "settings": "Réglages",
     "back": "Retour",
     "home": "Accueil",
-    "bills": "Factures"
+    "bills": "Factures",
+    "lists": "Listes"
   },
   "settings": {
     "title": "Réglages",
@@ -488,7 +489,7 @@
   "partner": {
     "title": "Partenaire",
     "intro": "Associez-vous avec une personne pour lui envoyer des tâches. Rien n'est partagé sans que vous l'envoyiez.",
-    "privacy": "Une tâche envoyée attend dans une boîte chiffrée sur le serveur jusqu'à ce que son téléphone la récupère, puis elle est supprimée. Le nom que vous donnez à votre partenaire reste sur cet appareil.",
+    "privacy": "Une tâche envoyée attend dans une boîte chiffrée sur le serveur jusqu'à ce que son téléphone la récupère, puis elle est supprimée. Le nom que vous donnez à votre partenaire reste sur cet appareil. Les listes partagées restent sur le serveur, chiffrées, jusqu'à ce que vous vous dissociiez.",
     "someone": "Votre partenaire",
     "nameLabel": "Comment l'appelez-vous ?",
     "namePlaceholder": "ex. Sami",
@@ -528,5 +529,38 @@
     },
     "finished": "{name} a terminé : {title}",
     "finishedMany": "{name} a terminé {count} tâches"
+  },
+  "lists": {
+    "title": "Listes",
+    "newList": "Nouvelle liste",
+    "namePlaceholder": "Nom, ex. Courses",
+    "create": "Créer",
+    "left": "Reste {count}",
+    "allDone": "Tout est fait",
+    "addItem": "Ajouter un article",
+    "add": "Ajouter",
+    "dictate": "Dire un article",
+    "ticked": "Cochés ({count})",
+    "clearTicked": "Effacer les cochés",
+    "options": "Options de {name}",
+    "rename": "Renommer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "deleteList": "Supprimer la liste",
+    "deleteItem": "Supprimer {title}",
+    "listDeleted": "Liste supprimée : {name}",
+    "itemDeleted": "Supprimé : {title}",
+    "cleared": "{count} effacé(s)",
+    "fromPartner": "De {name}",
+    "emptyTitle": "Pas encore de liste",
+    "emptyBody": "Créez-en une pour les courses ou la pharmacie. Vous la voyez tous les deux, et chacun peut y ajouter ou cocher.",
+    "emptyList": "Rien sur cette liste pour l'instant.",
+    "sharedWith": "Partagée avec {name}. Gardée chiffrée sur le serveur jusqu'à la dissociation.",
+    "localOnly": "Pas associé : ces listes sont seulement sur ce téléphone.",
+    "pairFirst": "Les listes se partagent avec votre partenaire. Associez-vous d'abord dans les Réglages.",
+    "openSettings": "Ouvrir les Réglages",
+    "lists_full": "C'est la limite de 20 listes. Supprimez-en une pour en créer une autre.",
+    "items_full": "C'est la limite de 500 articles. Effacez les cochés pour en ajouter.",
+    "addedVia": "{count} ajouté(s) à {list}"
   }
 }

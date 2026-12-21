@@ -98,4 +98,7 @@ corrections work is in [docs/decisions.md](docs/decisions.md) (D9).
   you send waits in an AES-256-GCM encrypted inbox until your partner's device takes it, then it is deleted (or
   after 14 days). The name you give your partner never leaves your device, except as a hint to the AI so "tell
   Sami to ..." is understood. Unpairing deletes the link and both inboxes.
+- Shared lists (v0.15): the couple's lists stay on the server, AES-256-GCM encrypted (each list and item
+  separately, under a key derived from both anonymous IDs), until you unpair. The server knows which of the two
+  added an item, never their names. Unpairing deletes them from the server; each phone keeps its own copy.
 - Export and import work on a JSON file you control. The file leaves out the anonymous ID and push subscription.

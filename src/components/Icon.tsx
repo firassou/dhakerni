@@ -112,3 +112,22 @@ export const PaperclipIcon = (p: P) => (
     <path d="M20 11.5l-7.8 7.8a4.5 4.5 0 0 1-6.4-6.4l8.3-8.3a3 3 0 0 1 4.2 4.2l-8.2 8.2a1.5 1.5 0 0 1-2.1-2.1l7.5-7.5" />
   </svg>
 );
+
+export const ListIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <path d="M4 6l.8.8L6.5 5M4 12l.8.8 1.7-1.8M4 18l.8.8 1.7-1.8" />
+  </svg>
+);
+
+export const MoreIcon = (p: P) => (
+  <svg {...base} strokeWidth={2.4} {...p}>
+    <path d="M6 12h.01M12 12h.01M18 12h.01" />
+  </svg>
+);
+
+export const PlusIcon = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);

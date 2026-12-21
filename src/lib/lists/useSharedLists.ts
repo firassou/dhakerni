@@ -17,12 +17,14 @@ export function useSharedLists() {
   const [state, setState] = useState<LocalLists>(emptyLists);
   const [loaded, setLoaded] = useState(false);
   const [paired, setPaired] = useState(false);
+  const [partnerName, setPartnerName] = useState("");
   const [error, setError] = useState<SyncOutcome | null>(null);
 
   const reload = useCallback(async () => {
     const [s, p] = await Promise.all([loadLists(), getPairing().catch(() => null)]);
     setState(s);
     setPaired(!!p);
+    setPartnerName(p?.name ?? "");
     setLoaded(true);
   }, []);
 
@@ -33,8 +35,10 @@ export function useSharedLists() {
   }, []);
 
   const apply = useCallback(
-    (fn: (s: LocalLists) => LocalLists) => {
-      void updateLists(fn).then(() => sync());
+    (fn: (s: LocalLists) => LocalLists): Promise<LocalLists> => {
+      const saved = updateLists(fn);
+      void saved.then(() => sync()).catch(() => {});
+      return saved;
     },
     [sync],
   );
@@ -60,5 +64,23 @@ export function useSharedLists() {
     };
   }, [reload, sync]);
 
-  return { state, loaded, paired, error, apply, sync };
+  return { state, loaded, paired, partnerName, error, apply, sync };
+}
+
+/** Whether this phone has any list (kept after unpairing too), so the way in stays visible. */
+export function useHasLists(): boolean {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    const check = () =>
+      void loadLists()
+        .then((s) => setHas(s.lists.some((l) => !l.deleted)))
+        .catch(() => {});
+    const first = setTimeout(check, 0);
+    window.addEventListener(LISTS_CHANGED, check);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener(LISTS_CHANGED, check);
+    };
+  }, []);
+  return has;
 }

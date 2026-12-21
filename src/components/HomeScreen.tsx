@@ -44,6 +44,7 @@ import { useOnline } from "@/lib/net/useOnline";
 import { sendTask, type Received } from "@/lib/partner/partner";
 import { useShareSync } from "@/lib/partner/useShareSync";
 import { usePartnerLink } from "@/lib/partner/usePartnerLink";
+import { useHasLists } from "@/lib/lists/useSharedLists";
 import { useReminders } from "@/lib/reminders/useReminders";
 import {
   loadTemplates,
@@ -67,7 +68,7 @@ import { Brand } from "./Brand";
 import { Dock, type DockHandle } from "./Dock";
 import { FilterTabs } from "./FilterTabs";
 import { InstallButton } from "./InstallButton";
-import { CloseIcon, ReceiptIcon, SlidersIcon, TrashIcon } from "./Icon";
+import { CloseIcon, ListIcon, ReceiptIcon, SlidersIcon, TrashIcon } from "./Icon";
 import { OfflinePill } from "./OfflinePill";
 import { PushBanner } from "./PushBanner";
 import { QuestionCard } from "./QuestionCard";
@@ -219,6 +220,7 @@ export function HomeScreen() {
   );
   useShareSync(tasks, getTasks, upsert);
   const partnerName = partner?.name ?? "";
+  const hasLists = useHasLists();
   /** So "tell Sami to ..." can be understood as for the partner. Only the name the person gave is shared with the AI. */
   const hintsWithPartner = useCallback(
     (text: string) => {
@@ -663,6 +665,15 @@ export function HomeScreen() {
           />
         </h1>
         <InstallButton className="ms-auto me-1" />
+        {(partner || hasLists) && (
+          <Link
+            href="/lists"
+            aria-label={t("nav.lists")}
+            className="text-ink-2 hover:bg-surface-2 grid size-11 place-items-center rounded-full transition-colors"
+          >
+            <ListIcon />
+          </Link>
+        )}
         <Link
           href="/bills"
           aria-label={t("nav.bills")}

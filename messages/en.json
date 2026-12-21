@@ -51,7 +51,8 @@
     "settings": "Settings",
     "back": "Back",
     "home": "Home",
-    "bills": "Bills"
+    "bills": "Bills",
+    "lists": "Lists"
   },
   "settings": {
     "title": "Settings",
@@ -488,7 +489,7 @@
   "partner": {
     "title": "Partner",
     "intro": "Pair with one person so you can send them tasks. Nothing is shared unless you send it.",
-    "privacy": "A task you send waits in an encrypted inbox on the server until their phone takes it, then it is deleted. The name you give your partner stays on this device.",
+    "privacy": "A task you send waits in an encrypted inbox on the server until their phone takes it, then it is deleted. The name you give your partner stays on this device. Shared lists stay on the server, encrypted, until you unpair.",
     "someone": "Your partner",
     "nameLabel": "What do you call them?",
     "namePlaceholder": "e.g. Sami",
@@ -528,5 +529,38 @@
     },
     "finished": "{name} finished: {title}",
     "finishedMany": "{name} finished {count} tasks"
+  },
+  "lists": {
+    "title": "Lists",
+    "newList": "New list",
+    "namePlaceholder": "Name, e.g. Groceries",
+    "create": "Create",
+    "left": "{count} left",
+    "allDone": "All done",
+    "addItem": "Add an item",
+    "add": "Add",
+    "dictate": "Say an item",
+    "ticked": "Ticked ({count})",
+    "clearTicked": "Clear ticked",
+    "options": "Options for {name}",
+    "rename": "Rename",
+    "save": "Save",
+    "cancel": "Cancel",
+    "deleteList": "Delete list",
+    "deleteItem": "Delete {title}",
+    "listDeleted": "List deleted: {name}",
+    "itemDeleted": "Deleted: {title}",
+    "cleared": "Cleared {count}",
+    "fromPartner": "From {name}",
+    "emptyTitle": "No lists yet",
+    "emptyBody": "Make one for groceries or the pharmacy. You both see it, and either of you can add to it or tick things off.",
+    "emptyList": "Nothing on this list yet.",
+    "sharedWith": "Shared with {name}. Kept encrypted on the server until you unpair.",
+    "localOnly": "Not paired: these lists are only on this phone.",
+    "pairFirst": "Lists are shared with your partner. Pair in Settings first.",
+    "openSettings": "Open Settings",
+    "lists_full": "That's the limit of 20 lists. Delete one to make another.",
+    "items_full": "That's the limit of 500 items. Clear the ticked ones to add more.",
+    "addedVia": "Added {count} to {list}"
   }
 }
