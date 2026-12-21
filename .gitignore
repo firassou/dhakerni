@@ -40,3 +40,6 @@ yarn-error.log*
 scripts/stt-bench/clips
 scripts/stt-bench/results.json
 evals/reports/*.json
+
+# editor
+.vscode/
