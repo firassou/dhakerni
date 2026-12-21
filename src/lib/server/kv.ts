@@ -11,6 +11,8 @@ export interface Kv {
   take(key: string): Promise<string | null>;
   del(...keys: string[]): Promise<void>;
   putField(key: string, field: string, value: string, ttlSec: number): Promise<void>;
+  /** Several fields of one hash in one write. */
+  putFields(key: string, values: Record<string, string>, ttlSec: number): Promise<void>;
   fields(key: string): Promise<Record<string, string>>;
   delFields(key: string, fields: string[]): Promise<void>;
 }
@@ -36,6 +38,12 @@ export function redisKv(redis: Redis): Kv {
     },
     async putField(key, field, value, ttlSec) {
       await redis.hset(key, { [field]: wrap(value) });
+      await redis.expire(key, ttlSec);
+    },
+    async putFields(key, values, ttlSec) {
+      const entries = Object.entries(values);
+      if (!entries.length) return;
+      await redis.hset(key, Object.fromEntries(entries.map(([f, v]) => [f, wrap(v)])));
       await redis.expire(key, ttlSec);
     },
     async fields(key) {

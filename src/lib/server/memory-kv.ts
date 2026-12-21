@@ -25,6 +25,10 @@ export function memoryKv() {
     async putField(k, f, v) {
       (hashes.get(k) ?? hashes.set(k, new Map()).get(k)!).set(f, v);
     },
+    async putFields(k, values) {
+      const h = hashes.get(k) ?? hashes.set(k, new Map()).get(k)!;
+      for (const [f, v] of Object.entries(values)) h.set(f, v);
+    },
     async fields(k) {
       return Object.fromEntries(hashes.get(k) ?? []);
     },

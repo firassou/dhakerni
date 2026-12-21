@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 
 import { SharedTask } from "../partner/shared";
 import { decrypt, encrypt } from "./crypto";
 import type { Kv } from "./kv";
+import { coupleKey } from "./lists";
 
 /**
  * Two devices become partners with a short single-use code. There are no accounts: the code proves the
@@ -121,10 +122,14 @@ export async function verify(kv: Kv, sid: string, token: string): Promise<string
   }
 }
 
-/** Ends the pairing for both sides and throws away anything still waiting in either inbox. */
+/**
+ * Ends the pairing for both sides and throws away anything still waiting in either inbox, and the couple's
+ * shared lists (each phone keeps its own copy).
+ */
 export async function leave(kv: Kv, sid: string, partnerSid: string): Promise<void> {
   await kv.del(
     ...[sid, partnerSid].flatMap((s) => [kPartner(s), kTokenHash(s), kPending(s), kInbox(s)]),
+    coupleKey(sid, partnerSid),
   );
 }
 
