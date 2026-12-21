@@ -1,0 +1,31 @@
+# Keeps the scheduled workflows of this repository switched on.
+#
+# GitHub switches scheduled workflows off after 60 days without any activity in the repository (commits,
+# not workflow runs). Enabling a workflow through the API restarts that count, so twice a month this
+# re-enables every workflow that is on, or that GitHub switched off for inactivity, itself included.
+# A workflow switched off by hand stays off. It needs no secret: the run's own token is enough.
+name: Keep scheduled workflows on
+
+on:
+  schedule:
+    - cron: "41 3 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-enable the workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows?per_page=100" \
+            --jq '.workflows[] | select(.state == "active" or .state == "disabled_inactivity") | "\(.id) \(.name)"' |
+          while read -r id name; do
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$id/enable"
+            echo "Enabled: $name"
+          done

@@ -6,6 +6,9 @@ All notable changes to this project are documented here. Format: Keep a Changelo
 
 ### Changed
 
+- Reminders sent by the GitHub workflow no longer stop after 60 days without a commit. GitHub switches
+  scheduled workflows off then; a new workflow (`.github/workflows/keepalive.yml`) re-enables them twice a
+  month, which restarts that count.
 - The end-to-end tests no longer depend on the time of day. Specs that add a task "in N minutes" used to fail
   between about 23:35 and midnight, when the due time fell on tomorrow; they now start the browser clock at
   midday (`e2e/clock.ts`).
