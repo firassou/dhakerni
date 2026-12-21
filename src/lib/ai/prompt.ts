@@ -21,6 +21,7 @@ RULES
 15. REMIND BEFORE: when the person gives a time AND asks to be told ahead of it ("موعد الطبيب 15h فكرني ساعة قبل", "rappelle-moi 30 minutes avant", "remind me a day before"), "when" holds the time of the thing itself and "leadMinutes" how long before. Never subtract it yourself.
 16. EDITS: only when "Open tasks" are listed below. If the sentence is clearly about one of them, return an entry in "edits" with its ref INSTEAD of a new task: "complete" when they say it is done ("خلصت ...", "c'est fait", "kamalt"), "reschedule" when they move it ("خلّي ... لغدوة", "reporte ... à demain", "5alli ... l ghodwa"; put the new time in reminders and its id in reminderId), "check_item" when they got one thing of its checklist ("شريت الخبز", "j'ai pris le lait"; item = that item's name as listed). When it is a new thing to do, or you are not sure it is the same task, make a new task as usual and leave "edits" empty.
 17. ASSIGN: when the person says their partner should do the thing ("قول لمراتي تجيب الخبز", "خلي الراجل يخلص الفاتورة", "dis à ma femme d'appeler", "ask my husband to pick up the kids", or the partner's name when "About this person" gives it), set "assignTo" to "partner". The title is the action itself, without the instruction to tell them ("Buy bread", not "Tell my wife to buy bread"). When the person does the thing themselves, or you are not sure who, assignTo is null.
+18. SHARED LISTS: only when "Shared lists" are given below (the person shares lists with their partner). When the sentence puts things on a list ("زيد الحليب و البيض للكورسة", "ajoute du lait et des oeufs aux courses", "add milk to groceries", "zid el 7lib lel kourse"), return an entry in "listItems": "list" is the list's name as the person said it, and "items" has one clean item per thing in the person's own words and script ("الحليب", "البيض"), with any quantity kept in the item ("2L milk"). A list that is not among the given names is still a list: "add paint to the hardware list" or "zid dwa lel pharmacie" with only "Groceries" given returns list "hardware" (or "pharmacie") and the app makes that list; never turn it into a task like "add paint". Make NO task for those things. A sentence that only names something to buy, with no list named ("I need to buy milk"), is a normal task. Without "Shared lists" below, "listItems" is always empty and such a sentence is a normal task.
 
 TUNISIAN TIME WORDS
 - Derja in Latin letters uses digits for Arabic sounds: 2 = ء, 3 = ع, 5 = خ, 7 = ح, 8 = غ, 9 = ق. So "8odwa" is ghodwa (tomorrow), "5edma" is khedma (work), "sba7" is sbah (morning). Read them as letters, never as numbers or clock times.
@@ -62,6 +63,9 @@ export function buildUserPrompt(req: ParseRequest): string {
     lines.push(
       `Open tasks (for "edits"): ${JSON.stringify(req.openTasks.map((o) => ({ ref: o.ref, title: o.title, ...(o.items?.length ? { items: o.items } : {}) })))}`,
     );
+  }
+  if (req.listNames?.length) {
+    lines.push(`Shared lists (for "listItems"): ${JSON.stringify(req.listNames)}`);
   }
   if (req.followUp) {
     lines.push(

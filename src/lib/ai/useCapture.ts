@@ -8,6 +8,7 @@ import type { LearnedOptions } from "@/lib/memory/profile";
 import { getOnline } from "@/lib/net/online";
 import { deliverAssigned, getPairing } from "@/lib/partner/partner";
 import { newTask } from "@/lib/tasks/ops";
+import { applyListAdds } from "@/lib/lists/voice";
 import { ApiError, transcribe } from "./client";
 import { understand } from "./understand";
 
@@ -17,6 +18,8 @@ const MIN_AUDIO_MS = 500;
 export interface CaptureOutcome {
   created: Task[];
   changed: Task[];
+  /** What went on the shared lists, by list. */
+  lists?: { list: string; count: number }[];
   undo: () => void;
 }
 
@@ -61,6 +64,10 @@ export function useCapture({
       changed: Task[] = [],
       before: Task[] = [],
       options: SubmitOptions = {},
+      listed: {
+        summary: { list: string; count: number }[];
+        undo: () => Promise<void>;
+      } | null = null,
     ): CaptureOutcome => {
       if (created.length) {
         insert(created);
@@ -77,20 +84,30 @@ export function useCapture({
           show({ message: name ? t("partner.assignedTo", { name }) : t("partner.assigned") });
         });
       }
+      const lists = listed?.summary ?? [];
       const undo = () => {
         created.forEach((c) => remove(c.id));
         before.forEach(upsert);
+        void listed?.undo();
       };
-      if (options.quiet) return { created, changed, undo };
-      const message = created.length
-        ? created.length === 1
-          ? t("toast.added")
-          : t("capture.addedMany", { count: created.length })
-        : changed.length === 1
-          ? t("capture.updated", { title: changed[0].title })
-          : t("capture.updatedMany", { count: changed.length });
+      if (options.quiet) return { created, changed, lists, undo };
+      const message =
+        lists.length && !created.length && !changed.length
+          ? lists.length === 1
+            ? t("lists.addedVia", lists[0])
+            : t("lists.addedVia", {
+                count: lists.reduce((n, l) => n + l.count, 0),
+                list: lists.map((l) => l.list).join(", "),
+              })
+          : created.length
+            ? created.length === 1
+              ? t("toast.added")
+              : t("capture.addedMany", { count: created.length })
+            : changed.length === 1
+              ? t("capture.updated", { title: changed[0].title })
+              : t("capture.updatedMany", { count: changed.length });
       undoToast(message, undo);
-      return { created, changed, undo };
+      return { created, changed, lists, undo };
     },
     [insert, onCreated, remove, show, t, undoToast, upsert],
   );
@@ -112,12 +129,14 @@ export function useCapture({
       }
       setPending({ text: clean });
       try {
-        const { fresh, changed, before } = await understand(clean, {
+        const { fresh, changed, before, listAdds } = await understand(clean, {
           tasks: getTasks(),
           locale,
           hints: hintsFor(clean),
           options: getResolveOptions(),
         });
+        const listed = listAdds.length ? await applyListAdds(listAdds) : null;
+        if (listed?.summary.length) return finish(fresh, changed, before, options, listed);
         if (fresh.length === 0 && changed.length === 0) {
           if (!options.quiet) show({ message: t("voice.noTask") });
           return { created: [], changed: [], undo: () => {} };
